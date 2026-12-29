@@ -199,6 +199,63 @@ describe("InProcessFirestore querying with where", () => {
         ])
     })
 
+    test("where != excludes docs without the field", async () => {
+        // Given a collection where one doc does not have the queried field;
+        firestore.resetStorage({
+            animals: {
+                tiger: {
+                    name: "tiger",
+                    popularityRating: 5,
+                },
+                lion: {
+                    name: "lion",
+                    popularityRating: 3,
+                },
+                dodo: {
+                    name: "dodo",
+                },
+            },
+        })
+
+        // When we query docs by that field;
+        const result = await firestore
+            .collection("animals")
+            .where("popularityRating", "!=", 3)
+            .get()
+
+        // Then the doc without the field should not be returned.
+        expect(result.docs.map((doc) => doc.id)).toEqual(["tiger"])
+    })
+
+    test("where != excludes docs where the field is null", async () => {
+        // Given a collection where the queried field is null in one doc;
+        firestore.resetStorage({
+            animals: {
+                tiger: {
+                    name: "tiger",
+                    popularityRating: 5,
+                },
+                lion: {
+                    name: "lion",
+                    popularityRating: 3,
+                },
+                dodo: {
+                    name: "dodo",
+                    popularityRating: null,
+                },
+            },
+        })
+
+        // When we query docs by that field;
+        const result = await firestore
+            .collection("animals")
+            .where("popularityRating", "!=", 3)
+            .get()
+
+        // Then the doc with the null field should not be returned.
+        expect(result.docs.map((doc) => doc.id)).toEqual(["tiger"])
+    })
+
     test("where < number", async () => {
         // Given a collection of docs with differing values in a field;
         firestore.resetStorage({
