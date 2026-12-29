@@ -475,7 +475,8 @@ export class InProcessFirestoreQuery implements IFirestoreQuery {
                 break
             case "!=":
                 filter = (idItem) => {
-                    return objGet(idItem.item, fieldObjPath) !== value
+                    const fieldValue = objGet(idItem.item, fieldObjPath)
+                    return !_.isNil(fieldValue) && fieldValue !== value
                 }
                 break
             case ">=":
